@@ -49,7 +49,7 @@ Requests read completely right:
 |---|---|---|---|
 | Untuned model, shown 6 examples | 1 of 60 | not run | 32 of 32 (test 1 only) |
 | Keyword reader | 51 of 60 | 32 of 60 | 13 of 70 |
-| **Fine-tuned model** | **53 of 60** | **45 of 60** | **5 of 70** |
+| **Fine-tuned model** | **53 of 60** | **46 of 60** | **5 of 70** |
 
 Test 1 was too close to call, so test 2 was written afterwards with more natural wording, before either reader was run on it. On the generated validation data the model scores 98%, which shows how much easier synthetic requests are than real wording.
 
