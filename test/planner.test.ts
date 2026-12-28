@@ -48,10 +48,22 @@ describe('planner', () => {
   });
   it('keeps the other meals when one is swapped', () => {
     const d = planDay(solver, base);
-    const { lunch, ...keep } = d.meals;
+    // The app sends plans through a web worker, which copies them.
+    const { lunch, ...keep } = structuredClone(d.meals);
     const next = planDay(solver, base, { keep, banned: new Set(lunch.map((i) => `lunch:${i.recipe.id}`)) });
     expect(next.meals.dinner.map((i) => i.recipe.id)).toEqual(d.meals.dinner.map((i) => i.recipe.id));
     expect(next.meals.lunch.some((i) => lunch.some((l) => l.recipe.id === i.recipe.id))).toBe(false);
+  });
+  it('never repeats a dish in a day after swapping every meal', () => {
+    let d = planDay(solver, { ...base, diet: 'vegetarian', kcal: 1800, avoid: ['peanut'] });
+    const banned = new Set<string>();
+    for (const slot of ['dinner', 'lunch', 'dinner', 'snack', 'breakfast', 'lunch'] as const) {
+      const { [slot]: old, ...keep } = structuredClone(d.meals);
+      old.filter((i) => i.recipe.role !== 'staple').forEach((i) => banned.add(`${slot}:${i.recipe.id}`));
+      d = planDay(solver, { ...base, diet: 'vegetarian', kcal: 1800, avoid: ['peanut'] }, { keep, banned });
+      const ids = items(d).filter((i) => i.recipe.role !== 'staple').map((i) => i.recipe.id);
+      expect(new Set(ids).size, ids.join()).toBe(ids.length);
+    }
   });
   it('varies main dishes across a week and stays quick', () => {
     const days: DayPlan[] = [];
@@ -62,6 +74,25 @@ describe('planner', () => {
     console.log(`week ${Math.round(performance.now() - t)} ms, ${new Set(mains).size}/${mains.length} different mains`);
     for (const d of days) console.log(Math.round(d.total.kcal), Math.round(d.total.protein) + 'g', '₹' + Math.round(d.cost), items(d).map((i) => `${i.recipe.name} x${i.servings}`).join(', '), d.misses);
     expect(most).toBeLessThanOrEqual(2);
+  });
+  it('solves demanding requests fast enough to feel instant', () => {
+    const asks: Partial<Rules>[] = [{ diet: 'vegetarian', kcal: 1800, protein: 77, budget: 250, avoid: ['peanut'] }, { diet: 'jain', kcal: 1700, avoid: ['paneer'] },
+      { diet: 'any', kcal: 2600, protein: 120, avoid: ['shellfish'] }, { diet: 'eggetarian', region: 'south', maxMinutes: 30 }, { diet: 'vegan', kcal: 1600, protein: 80, budget: 100 }];
+    for (const a of asks) {
+      const days: DayPlan[] = []; const t = performance.now();
+      for (let i = 0; i < 7; i++) days.push(planDay(solver, { ...base, ...a }, { used: countUsed(days) }));
+      const ms = (performance.now() - t) / 7;
+      console.log(`ask ${JSON.stringify(a)} ${Math.round(ms)} ms/day, days with a miss: ${days.filter((d) => d.misses.length).length}`, days.flatMap((d) => d.misses));
+      expect(ms).toBeLessThan(2500);
+    }
+  });
+  it('includes meat, fish or egg for people who eat them', () => {
+    const days: DayPlan[] = [];
+    for (let i = 0; i < 5; i++) days.push(planDay(solver, { ...base, kcal: 2600, protein: 120, avoid: ['shellfish'] }, { used: countUsed(days) }));
+    for (const d of days) {
+      expect(['meat', 'fish', 'egg'].some((t) => rawTags(d).has(t)), items(d).map((i) => i.recipe.name).join()).toBe(true);
+      expect(d.total.fibre).toBeLessThan(75);
+    }
   });
   it('has enough dishes left for every diet', () => {
     for (const diet of Object.keys(forbidden) as Diet[]) for (const role of ['breakfast', 'staple', 'protein', 'sabzi', 'snack'])

@@ -26,6 +26,8 @@ textarea { width:100%; min-height:84px; resize:vertical; padding:12px; border:1p
 .chip[aria-pressed=true] { background:var(--brand); border-color:var(--brand); color:var(--on-brand); }
 .form { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:16px; margin:16px 0; }
 label,legend { display:block; font-size:14px; font-weight:600; margin-bottom:4px; }
+.ai { display:flex; gap:8px; align-items:center; font-weight:400; margin:14px 0 0; min-height:32px; } .ai input { width:18px; height:18px; }
+#ai-status { margin:6px 0 0; } #ai-status:empty { display:none; }
 fieldset { border:0; padding:0; margin:0 0 16px; }
 .form input,.form select,.search { width:100%; min-height:44px; padding:8px 10px; border:1px solid var(--line); border-radius:10px; background:var(--bg); }
 .note { background:var(--warn-bg); color:var(--warn); border-radius:10px; padding:10px 14px; margin:12px 0; }

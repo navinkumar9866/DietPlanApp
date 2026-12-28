@@ -1,8 +1,9 @@
 import { allowed, costOf, defaultPrices, GROUPS, ingredients, label, recipes, type Prices } from './kb';
 import { findAvoid, readWithKeywords } from './keywords';
 import { LIMITS, SLOTS, summarise } from './planner';
+import type { LlmReply } from './llm.worker';
 import type { Job, Reply } from './planner.worker';
-import { DEFAULTS, toRules, type Parsed } from './rules';
+import { DEFAULTS, parseRules, toRules, type Parsed } from './rules';
 import type { DayPlan, Item, Recipe, Rules, Slot } from './types';
 
 const $ = <T extends HTMLElement = HTMLElement>(sel: string, root: ParentNode = document) => root.querySelector<T>(sel)!;
@@ -27,6 +28,7 @@ const save = (key: string, v: unknown) => { try { localStorage.setItem(key, JSON
 const state = {
   text: '', rules: null as Rules | null, notes: [] as string[], days: [] as DayPlan[], day: 0, wanted: 7, busy: false, error: '',
   banned: {} as Record<number, string[]>, prices: { ...defaultPrices, ...stored<Prices>('prices', {}) } as Prices, planned: null as Rules | null,
+  ai: { available: false, on: stored('ai', false), status: '' },
 };
 
 // --- solver ------------------------------------------------------------------
@@ -48,6 +50,36 @@ function applyParsed(p: Parsed) {
   if (unlisted.length) state.notes.push(`You mentioned ${unlisted.map(label).join(' and ')}. Add it under "Never include" if you need to avoid it.`);
 }
 
+/** Reads with keywords at once. If the AI model is on, its reading replaces that when it arrives. */
+let llm: Worker | undefined;
+async function read() {
+  const text = state.text;
+  const quick = readWithKeywords(text);
+  applyParsed(quick);
+  if (!(state.ai.available && state.ai.on)) { draw(); return; }
+  state.ai.status = 'Starting the AI model…';
+  draw();
+  llm ??= new Worker(new URL('./llm.worker.ts', import.meta.url), { type: 'module' });
+  const answer = await new Promise<LlmReply>((done) => {
+    llm!.onerror = () => { llm = undefined; done({ error: 'The AI model could not start in this browser. The rules below were read by simple keyword matching instead.' }); };
+    llm!.onmessage = (e: MessageEvent<LlmReply>) => {
+      if (e.data.progress === undefined) return done(e.data);
+      const line = document.querySelector('#ai-status');
+      if (line) line.textContent = e.data.progress < 100 ? `Loading the AI model: ${Math.round(e.data.progress)}%` : 'Reading your request…';
+    };
+    llm!.postMessage({ text, base: new URL('./', location.href).href });
+  });
+  state.ai.status = '';
+  if (answer.error) state.notes.unshift(answer.error);
+  else {
+    const p = parseRules(answer.text!);
+    // For safety, anything either reader wants to avoid stays avoided.
+    p.avoid = [...new Set([...(p.avoid ?? []), ...(quick.avoid ?? [])])];
+    applyParsed(p);
+  }
+  draw();
+}
+
 // --- views -----------------------------------------------------------------------
 let view = 'plan';
 function draw() {
@@ -62,9 +94,11 @@ function planView() {
   <section class="card ask"><label for="text">How do you eat?</label>
     <textarea id="text" placeholder="${esc(EXAMPLES[0])}">${esc(state.text)}</textarea>
     <div class="row" style="margin:10px 0 14px">${EXAMPLES.map((e, i) => `<button class="chip" data-example="${i}">${esc(e)}</button>`).join('')}</div>
-    <div class="row"><button class="btn main" data-do="read">Read my request</button><button class="btn" data-do="blank">Fill in the form instead</button></div>
+    <div class="row"><button class="btn main" data-do="read" ${state.ai.status ? 'disabled' : ''}>Read my request</button><button class="btn" data-do="blank">Fill in the form instead</button></div>
+    ${state.ai.available ? `<label class="ai"><input type="checkbox" id="ai" ${state.ai.on ? 'checked' : ''}> Read with the custom AI model (about MODEL_MB MB, downloaded once)</label>` : ''}
+    <p id="ai-status" class="small soft" role="status">${esc(state.ai.status)}</p>
   </section>
-  ${state.rules ? rulesView(state.rules) : ''}<div id="result">${resultView()}</div>`;
+  ${state.rules && !state.ai.status ? rulesView(state.rules) : ''}<div id="result">${resultView()}</div>`;
 }
 
 function rulesView(r: Rules) {
@@ -180,14 +214,18 @@ function makePlan() {
   if (!state.rules) return;
   const r = state.rules;
   r.kcal = Math.min(LIMITS.maxKcal, Math.max(LIMITS.minKcal, r.kcal || DEFAULTS.kcal));
+  if (state.busy) return;
   Object.assign(state, { days: [], day: 0, busy: true, error: '', banned: {}, planned: structuredClone(r) });
   draw();
   run({ rules: state.planned!, days: state.wanted, options: { prices: state.prices } }, (m) => {
     if (m.day) state.days.push(m.day);
     if (m.error) state.error = m.error;
     if (m.done || m.error) state.busy = false;
-    draw();
-    if (m.day && state.days.length === 1) $('#result').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    if (view !== 'plan') return;
+    // Redraw only what changed, so scrolling and focus are not disturbed.
+    $('#rules').outerHTML = rulesView(state.rules!);
+    $('#result').innerHTML = resultView();
+    if (m.day && state.days.length === 1) $('#result').scrollIntoView();
   });
 }
 function swap(slot: Slot) {
@@ -216,7 +254,7 @@ document.addEventListener('click', (e) => {
   else if (d.day) { state.day = +d.day; draw(); }
   else if (d.recipe) showRecipe(recipes.find((r) => r.id === d.recipe)!, +d.servings!);
   else if (d.swap) swap(d.swap as Slot);
-  else if (d.do === 'read') { if (!state.text.trim()) { $('#text').focus(); return; } applyParsed(readWithKeywords(state.text)); draw(); $('#rules').scrollIntoView({ behavior: 'smooth' }); }
+  else if (d.do === 'read') { if (!state.text.trim()) { $('#text').focus(); return; } void read().then(() => document.querySelector('#rules')?.scrollIntoView()); }
   else if (d.do === 'blank') { state.rules = { ...DEFAULTS, avoid: [] }; state.notes = []; draw(); $('#diet').focus(); }
   else if (d.do === 'plan') makePlan();
   else if (d.do === 'shopping') showShopping();
@@ -232,6 +270,7 @@ document.addEventListener('change', (e) => {
   const r = state.rules;
   if (t.dataset.price) { if (+t.value > 0) { state.prices[t.dataset.price] = +t.value; save('prices', Object.fromEntries(Object.entries(state.prices).filter(([k, v]) => v !== defaultPrices[k]))); refreshCosts(); } return; }
   if (t.id === 'fdiet' || t.id === 'fregion') return drawRecipes();
+  if (t.id === 'ai') { state.ai.on = t.checked; save('ai', t.checked); return; }
   if (t.id === 'wanted') { state.wanted = +t.value; return; }
   if (!r) return;
   if (t.id === 'diet') r.diet = t.value as Rules['diet'];
@@ -243,3 +282,5 @@ document.addEventListener('change', (e) => {
   if (t.id === 'avoid-more' && t.value) { r.avoid.push(t.value); draw(); }
 });
 draw();
+// The model is optional: the app works the same without it.
+fetch('./model/config.json').then((r) => (r.ok ? r.json() : null)).then((c) => { if (c?.model_type) { state.ai.available = true; if (view === 'plan') draw(); } }).catch(() => {});

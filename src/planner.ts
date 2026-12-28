@@ -7,7 +7,7 @@ export interface Solver {
 }
 
 export const SLOTS: Slot[] = ['breakfast', 'lunch', 'snack', 'dinner'];
-export const LIMITS = { minKcal: 1400, maxKcal: 3500, sodium: 2300, fatShare: 0.35, fibrePer1000: 14, produce: 400 };
+export const LIMITS = { minKcal: 1400, maxKcal: 3500, sodium: 2300, fatShare: 0.35, fibrePer1000: 14, fibreMaxPer1000: 25, produce: 400 };
 const ROLES_IN: Record<Slot, string[]> = {
   breakfast: ['breakfast', 'drink', 'fruit'],
   lunch: ['staple', 'protein', 'sabzi', 'onepot', 'side'],
@@ -80,7 +80,7 @@ export function planDay(solver: Solver, rules: Rules, o: DayOptions = {}): DayPl
   for (const r of pool) {
     if (r.role === 'staple') continue;
     const same = cells.filter((c) => c.r === r);
-    const already = fixed.some((f) => f.r === r) ? 1 : 0;
+    const already = fixed.some((f) => f.r.id === r.id) ? 1 : 0;
     if (same.length + already > 1) add(same.map((c) => term(1, c.y)), '<=', 1 - already);
   }
 
@@ -97,6 +97,11 @@ export function planDay(solver: Solver, rules: Rules, o: DayOptions = {}): DayPl
   soft('kcalHigh', amount(k), '<=', K * 1.03 - fixedSum(k), 0.5);
   soft('protein', amount((r) => r.n.protein), '>=', rules.protein - fixedSum((r) => r.n.protein), 4);
   soft('fibre', amount((r) => r.n.fibre), '>=', (LIMITS.fibrePer1000 * K) / 1000 - fixedSum((r) => r.n.fibre), 1.5);
+  soft('fibreHigh', amount((r) => r.n.fibre), '<=', (LIMITS.fibreMaxPer1000 * K) / 1000 - fixedSum((r) => r.n.fibre), 0.4);
+  // People who eat meat, fish or eggs expect to see them: about one such dish a day.
+  const wants = rules.diet === 'any' ? ['meat', 'fish', 'shellfish', 'egg'] : rules.diet === 'eggetarian' ? ['egg'] : [];
+  const animal = (r: Recipe) => (wants.some((t) => r.tags.includes(t)) ? 1 : 0);
+  if (wants.length) soft('animal', cells.filter((c) => animal(c.r)).map((c) => term(1, c.y)), '>=', 1 - fixed.filter((f) => animal(f.r)).length, 7);
   soft('fat', amount((r) => r.n.fat), '<=', (LIMITS.fatShare * K) / 9 - fixedSum((r) => r.n.fat), 1);
   soft('sodium', amount((r) => r.n.sodium), '<=', LIMITS.sodium - fixedSum((r) => r.n.sodium), 0.01);
   soft('produce', amount(produceOf), '>=', LIMITS.produce - fixedSum(produceOf), 0.03);
@@ -110,7 +115,7 @@ export function planDay(solver: Solver, rules: Rules, o: DayOptions = {}): DayPl
   const lp = ['Minimize', ` obj: ${obj.join(' ')}`, 'Subject To', ...rows, 'Bounds', ...bounds,
     ...cells.map((c) => ` 0 <= ${c.x} <= ${HALVES[c.r.role][1]}`),
     'General', ` ${cells.map((c) => c.x).join(' ')}`, 'Binary', ` ${cells.map((c) => c.y).join(' ')}`, 'End'].join('\n');
-  const res = solver.solve(lp, { time_limit: 4, mip_rel_gap: 0.02, output_flag: false });
+  const res = solver.solve(lp, { time_limit: 4, mip_rel_gap: 0.02, mip_abs_gap: 0.4, output_flag: false });
   const value = (v: string) => Math.round(res.Columns[v]?.Primal ?? 0);
   const meals: DayPlan['meals'] = { breakfast: [], lunch: [], snack: [], dinner: [] };
   for (const f of fixed) meals[f.slot].push({ recipe: f.r, servings: f.halves / 2 });
