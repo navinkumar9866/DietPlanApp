@@ -1,0 +1,60 @@
+{"t":"vegetarian, 1800 calories, high protein, no peanuts, under 250 rupees a day","y":"diet=vegetarian; kcal=1800; protein=high; budget=250; avoid=peanut"}
+{"t":"I want to lose some weight. I eat eggs but no meat or fish.","y":"diet=eggetarian; goal=lose"}
+{"t":"jain food for my mother please, around 1600 kcal","y":"diet=jain; kcal=1600"}
+{"t":"my son is allergic to cashews and almonds, rest everything is fine","y":"avoid=nuts"}
+{"t":"south indian veg meals, nothing that takes more than 20 mins","y":"diet=vegetarian; region=south; time=20"}
+{"t":"Need 90g protein daily. I'm non veg. Budget is not an issue.","y":"diet=any; protein=90"}
+{"t":"mujhe pure veg khana chahiye, 200 rs per day","y":"diet=vegetarian; budget=200"}
+{"t":"I can't have milk, curd or paneer because I'm lactose intolerant","y":"avoid=dairy"}
+{"t":"vegan plan 2200 cal","y":"diet=vegan; kcal=2200"}
+{"t":"gluten free please, I have celiac disease. Vegetarian.","y":"diet=vegetarian; avoid=gluten"}
+{"t":"I hate brinjal and karela","y":"avoid=brinjal,bitter_gourd"}
+{"t":"I love paneer and could eat it every day. Keep it to 1900 calories.","y":"kcal=1900"}
+{"t":"we have 1400 rupees for the week, veg only","y":"diet=vegetarian; budget=1400/week"}
+{"t":"trying to gain muscle, 2800 kcal, 120 g protein, chicken and eggs are ok","y":"diet=any; kcal=2800; protein=120; goal=gain"}
+{"t":"bengali style food without prawns","y":"region=east; avoid=shellfish"}
+{"t":"no onion no garlic","y":"avoid=onion,garlic"}
+{"t":"Punjabi food but light, I'm cutting","y":"region=north; goal=lose"}
+{"t":"student in hostel, very little money, 120 a day max, eggs okay but not meat","y":"diet=eggetarian; budget=120"}
+{"t":"I'm allergic to soy and sesame. Plant based only.","y":"diet=vegan; avoid=soy,sesame"}
+{"t":"gujarati vegetarian meals under 30 minutes and 2000 calories","y":"diet=vegetarian; kcal=2000; region=west; time=30"}
+{"t":"fish makes me sick but chicken is fine","y":"diet=any; avoid=fish"}
+{"t":"1500 calorie diet","y":"kcal=1500"}
+{"t":"Something high in protein from Kerala or Tamil Nadu","y":"protein=high; region=south"}
+{"t":"don't give me potatoes or rice, i am trying to reduce weight","y":"goal=lose; avoid=potato,rice"}
+{"t":"I am vegetarian but I do eat eggs","y":"diet=eggetarian"}
+{"t":"no dairy no eggs no meat, 1700","y":"diet=vegan; kcal=1700"}
+{"t":"quick meals only, 15 minutes tops, non-vegetarian","y":"diet=any; time=15"}
+{"t":"Budget 300/day, protein 80 grams, veg","y":"diet=vegetarian; protein=80; budget=300"}
+{"t":"peanut allergy!! also no bhindi","y":"avoid=peanut,okra"}
+{"t":"maharashtrian food, no spicy preference, about two thousand calories","y":"kcal=2000; region=west"}
+{"t":"I follow a Jain diet and get only 25 min to cook","y":"diet=jain; time=25"}
+{"t":"shaakahari, 1800 cal, moongfali se allergy hai","y":"diet=vegetarian; kcal=1800; avoid=peanut"}
+{"t":"Wheat doesn't suit me. South Indian.","y":"region=south; avoid=gluten"}
+{"t":"we are a family that eats everything, just give good food","y":"diet=any"}
+{"t":"put on weight, vegetarian, no limit on money","y":"diet=vegetarian; goal=gain"}
+{"t":"Hi! I'm 29 and work in IT. Looking for a simple veg plan with at least 70 grams of protein.","y":"diet=vegetarian; protein=70"}
+{"t":"egg allergy, otherwise non veg is ok, 2100 kcal","y":"diet=any; kcal=2100; avoid=egg"}
+{"t":"2 thousand rupees weekly, high protien, veg","y":"diet=vegetarian; protein=high; budget=2000/week"}
+{"t":"no mushrooms, no cauliflower and no cabbage","y":"avoid=cauliflower,cabbage"}
+{"t":"I'm a vegan with a nut allergy, both peanuts and tree nuts, max 180 rupees","y":"diet=vegan; budget=180; avoid=peanut,nuts"}
+{"t":"North Indian vegetarian thali type meals, 2300 kcal per day","y":"diet=vegetarian; kcal=2300; region=north"}
+{"t":"My doctor said avoid prawns and crab. Rest is ok. 1900 calories please","y":"kcal=1900; avoid=shellfish"}
+{"t":"cheap food for ₹150 daily","y":"budget=150"}
+{"t":"I gym 5 days a week, need lots of protein, eggs yes meat no","y":"diet=eggetarian; protein=high"}
+{"t":"not vegetarian, 65g protein, ready in half an hour","y":"diet=any; protein=65; time=30"}
+{"t":"coconut allergy, from Odisha","y":"region=east; avoid=coconut"}
+{"t":"paneer nahi chahiye, baki sab veg chalega","y":"diet=vegetarian; avoid=paneer"}
+{"t":"1,750 calories, no mustard","y":"kcal=1750; avoid=mustard"}
+{"t":"I used to be vegetarian but now I eat chicken","y":"diet=any"}
+{"t":"rajasthani veg food, rs 220 a day, 2,400 kcal","y":"diet=vegetarian; kcal=2400; budget=220; region=west"}
+{"t":"slim down, 1600 kcal, vegan, 60g protein","y":"diet=vegan; kcal=1600; protein=60; goal=lose"}
+{"t":"Please no tomatoes, they give me acidity. veg.","y":"diet=vegetarian; avoid=tomato"}
+{"t":"andhra non veg, spicy","y":"diet=any; region=south"}
+{"t":"nothing with maida or atta, 250 rs","y":"budget=250; avoid=gluten"}
+{"t":"high protein vegetarian under 20 minutes, no soya","y":"diet=vegetarian; protein=high; avoid=soy; time=20"}
+{"t":"I don't eat meat, fish or eggs, but milk is fine","y":"diet=vegetarian"}
+{"t":"weight gain diet for skinny guy, 3000 calories, non veg, 350 rupees per day","y":"diet=any; kcal=3000; budget=350; goal=gain"}
+{"t":"Can you avoid lauki and turai? I'm eating around 1800 calories.","y":"kcal=1800; avoid=bottle_gourd,ridge_gourd"}
+{"t":"make me a diet plan","y":"none"}
+{"t":"ande allowed, chicken mutton nahi, 100 gm protein","y":"diet=eggetarian; protein=100"}

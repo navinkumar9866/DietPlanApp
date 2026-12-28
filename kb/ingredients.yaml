@@ -1,0 +1,94 @@
+# One line per ingredient.
+#   fdc:   USDA FoodData Central (SR Legacy) record used for nutrition, per 100 g raw
+#   price: rough Indian retail price in rupees per kg (an estimate; editable in the app)
+#   tags:  what the item contains. Diet and allergy filters are derived ONLY from these tags.
+#          meat fish shellfish egg dairy gluten peanut nuts soy sesame mustard root
+#          ("root" = onion, garlic and underground vegetables, avoided in a Jain diet)
+#   proxy: true when USDA has no exact match and the closest food is used instead
+rice: {name: Rice, fdc: 169756, price: 60}
+basmati: {name: Basmati rice, fdc: 169756, price: 110, proxy: true}
+poha: {name: Poha (flattened rice), fdc: 169756, price: 70, proxy: true}
+murmura: {name: Murmura (puffed rice), fdc: 173912, price: 120, proxy: true}
+atta: {name: Whole wheat flour (atta), fdc: 168893, price: 45, tags: [gluten]}
+maida: {name: White flour (maida), fdc: 169761, price: 45, tags: [gluten]}
+rava: {name: Semolina (rava / sooji), fdc: 168933, price: 55, tags: [gluten]}
+vermicelli: {name: Vermicelli (semiya), fdc: 168927, price: 100, tags: [gluten], proxy: true}
+bread_brown: {name: Whole wheat bread, fdc: 172688, price: 120, tags: [gluten]}
+pav: {name: Pav (bread roll), fdc: 174924, price: 130, tags: [gluten], proxy: true}
+jowar: {name: Jowar flour, fdc: 168943, price: 65}
+bajra: {name: Bajra flour, fdc: 172023, price: 55, proxy: true}
+ragi: {name: Ragi flour, fdc: 172023, price: 80, proxy: true}
+makki: {name: Maize flour (makki), fdc: 169748, price: 60}
+oats: {name: Rolled oats, fdc: 173904, price: 180, tags: [gluten]}
+sabudana: {name: Sabudana (tapioca pearls), fdc: 169717, price: 100}
+besan: {name: Gram flour (besan), fdc: 174288, price: 110}
+toor: {name: Toor dal, fdc: 172436, price: 160}
+moong: {name: Moong dal, fdc: 174256, price: 130}
+masoor: {name: Masoor dal, fdc: 174284, price: 100}
+urad: {name: Urad dal, fdc: 174259, price: 140}
+chana_dal: {name: Chana dal, fdc: 173756, price: 95}
+kabuli: {name: Chickpeas (kabuli chana), fdc: 173756, price: 140}
+kala_chana: {name: Black chickpeas (kala chana), fdc: 173756, price: 95}
+rajma: {name: Kidney beans (rajma), fdc: 173744, price: 160}
+lobia: {name: Black-eyed peas (lobia), fdc: 173758, price: 130}
+soya: {name: Soya chunks, fdc: 174275, price: 160, tags: [soy], proxy: true}
+tofu: {name: Tofu, fdc: 172475, price: 320, tags: [soy]}
+milk: {name: Milk, fdc: 172217, price: 60, tags: [dairy]}
+curd: {name: Curd (dahi), fdc: 171284, price: 80, tags: [dairy]}
+paneer: {name: Paneer, custom: {kcal: 296, protein: 18.5, fat: 23.0, carbs: 4.0, fibre: 0, sodium: 22, iron: 0.2, calcium: 480}, price: 420, tags: [dairy]}
+ghee: {name: Ghee, fdc: 171314, price: 650, tags: [dairy]}
+oil: {name: Sunflower oil, fdc: 171017, price: 150}
+mustard_oil: {name: Mustard oil, fdc: 172337, price: 170, tags: [mustard]}
+coconut_oil: {name: Coconut oil, fdc: 171412, price: 350}
+egg: {name: Egg, fdc: 171287, price: 140, tags: [egg]}
+chicken: {name: Chicken (boneless), fdc: 171077, price: 340, tags: [meat]}
+mutton: {name: Mutton (goat), fdc: 175303, price: 800, tags: [meat]}
+fish: {name: Freshwater fish (rohu / carp), fdc: 171952, price: 280, tags: [fish], proxy: true}
+mackerel: {name: Mackerel (bangda), fdc: 173672, price: 320, tags: [fish]}
+prawns: {name: Prawns, fdc: 175179, price: 550, tags: [shellfish]}
+onion: {name: Onion, fdc: 170000, price: 35, tags: [root]}
+garlic: {name: Garlic, fdc: 169230, price: 200, tags: [root]}
+ginger: {name: Ginger, fdc: 169231, price: 150, tags: [root]}
+potato: {name: Potato, fdc: 170026, price: 30, tags: [root]}
+carrot: {name: Carrot, fdc: 170393, price: 50, tags: [root]}
+beetroot: {name: Beetroot, fdc: 169145, price: 50, tags: [root]}
+sweet_potato: {name: Sweet potato, fdc: 168482, price: 50, tags: [root]}
+tomato: {name: Tomato, fdc: 170457, price: 40}
+spinach: {name: Spinach (palak), fdc: 168462, price: 50}
+mustard_greens: {name: Mustard greens (sarson), fdc: 169256, price: 50, tags: [mustard]}
+cauliflower: {name: Cauliflower, fdc: 169986, price: 45}
+cabbage: {name: Cabbage, fdc: 169975, price: 30}
+okra: {name: Okra (bhindi), fdc: 169260, price: 60}
+brinjal: {name: Brinjal (baingan), fdc: 169228, price: 45}
+beans: {name: French beans, fdc: 169961, price: 80}
+peas: {name: Green peas, fdc: 170419, price: 90}
+capsicum: {name: Capsicum, fdc: 170427, price: 70}
+bitter_gourd: {name: Bitter gourd (karela), fdc: 168393, price: 60}
+bottle_gourd: {name: Bottle gourd (lauki), fdc: 169232, price: 35}
+ridge_gourd: {name: Ridge gourd (turai), fdc: 168414, price: 50, proxy: true}
+pumpkin: {name: Pumpkin (kaddu), fdc: 168448, price: 35}
+drumstick: {name: Drumstick, fdc: 170483, price: 90}
+raw_banana: {name: Raw banana, fdc: 168215, price: 50}
+cucumber: {name: Cucumber, fdc: 168409, price: 40}
+corn: {name: Sweet corn, fdc: 169998, price: 80}
+chilli: {name: Green chilli, fdc: 170497, price: 80}
+coriander: {name: Coriander leaves, fdc: 169997, price: 120}
+lemon: {name: Lemon juice, fdc: 167747, price: 200}
+coconut: {name: Fresh coconut, fdc: 170169, price: 150}
+tamarind: {name: Tamarind, fdc: 167763, price: 200}
+peanut: {name: Peanuts, fdc: 172430, price: 150, tags: [peanut]}
+almond: {name: Almonds, fdc: 170567, price: 850, tags: [nuts]}
+cashew: {name: Cashews, fdc: 170162, price: 900, tags: [nuts]}
+raisin: {name: Raisins, fdc: 168165, price: 350}
+sesame: {name: Sesame seeds, fdc: 170150, price: 220, tags: [sesame]}
+mustard_seed: {name: Mustard seeds, fdc: 170929, price: 120, tags: [mustard]}
+cumin: {name: Cumin seeds, fdc: 170923, price: 400}
+masala: {name: Ground spice mix, fdc: 170923, price: 500, proxy: true}
+sugar: {name: Sugar, fdc: 169655, price: 45}
+jaggery: {name: Jaggery, fdc: 168833, price: 70, proxy: true}
+salt: {name: Salt, fdc: 173468, price: 25}
+banana: {name: Banana, fdc: 173944, price: 50}
+apple: {name: Apple, fdc: 171688, price: 180}
+papaya: {name: Papaya, fdc: 169926, price: 50}
+guava: {name: Guava, fdc: 173044, price: 80}
+orange: {name: Orange, fdc: 169097, price: 90}

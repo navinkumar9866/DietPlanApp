@@ -1,0 +1,60 @@
+name: Train the request reader
+on:
+  workflow_dispatch:
+    inputs:
+      minutes: { description: Training minutes per variant, default: "40" }
+permissions:
+  contents: read
+jobs:
+  train:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: full, freeze: 0, lr: 2e-4 }
+          - { name: top-half, freeze: 15, lr: 4e-4 }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci && npm run kb
+      - run: pip install -q torch --index-url https://download.pytorch.org/whl/cpu && pip install -q -r training/requirements.txt
+      - name: Get base model and make data
+        run: |
+          mkdir work && cd work
+          python -c "from huggingface_hub import snapshot_download as d; d('HuggingFaceTB/SmolLM2-135M-Instruct', local_dir='base', allow_patterns=['*.json','*.txt','*.safetensors'], ignore_patterns=['runs/*','onnx/*'])"
+          python ../training/make_data.py 60000 1 train.jsonl
+          python ../training/make_data.py 300 99 dev.jsonl
+      - run: python training/train.py work/base work/train.jsonl work/tuned --minutes ${{ inputs.minutes }} --freeze ${{ matrix.freeze }} --lr ${{ matrix.lr }}
+      - run: python training/export.py work/tuned work/web
+      - name: Score
+        run: |
+          cd work
+          python ../training/predict.py tuned dev.jsonl p-dev.jsonl &
+          python ../training/predict.py web ../training/test.jsonl p-web.jsonl --onnx &
+          wait
+          python ../training/predict.py tuned ../training/test.jsonl p-tuned.jsonl
+          python ../training/predict.py base ../training/test.jsonl p-base.jsonl --fewshot
+          cd ..
+          {
+            echo "## ${{ matrix.name }}"; echo '```'
+            node scripts/score.mjs work/p-dev.jsonl --test=work/dev.jsonl
+            node scripts/score.mjs keywords
+            node scripts/score.mjs work/p-base.jsonl
+            node scripts/score.mjs work/p-tuned.jsonl
+            node scripts/score.mjs work/p-web.jsonl --show
+            echo '```'
+          } | tee scores.txt >> "$GITHUB_STEP_SUMMARY"
+          cat scores.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: model-${{ matrix.name }}
+          path: |
+            work/web
+            work/p-*.jsonl
+            scores.txt
+          retention-days: 14
