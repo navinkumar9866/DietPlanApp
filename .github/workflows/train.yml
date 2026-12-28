@@ -2,7 +2,7 @@ name: Train the request reader
 on:
   workflow_dispatch:
     inputs:
-      minutes: { description: Training minutes per variant, default: "40" }
+      minutes: { description: Training minutes per variant, default: "25" }
 permissions:
   contents: read
 jobs:
@@ -29,7 +29,16 @@ jobs:
           python -c "from huggingface_hub import snapshot_download as d; d('HuggingFaceTB/SmolLM2-135M-Instruct', local_dir='base', allow_patterns=['*.json','*.txt','*.safetensors'], ignore_patterns=['runs/*','onnx/*'])"
           python ../training/make_data.py 60000 1 train.jsonl
           python ../training/make_data.py 300 99 dev.jsonl
+      - name: Check export and scoring with the untuned model first
+        run: |
+          python training/export.py work/base work/check
+          head -3 work/dev.jsonl > work/three.jsonl
+          python training/predict.py work/check work/three.jsonl work/p-check.jsonl --onnx
+          node scripts/score.mjs work/p-check.jsonl --test=work/three.jsonl
+          rm -r work/check work/p-check.jsonl
       - run: python training/train.py work/base work/train.jsonl work/tuned --minutes ${{ inputs.minutes }} --freeze ${{ matrix.freeze }} --lr ${{ matrix.lr }}
+      - uses: actions/upload-artifact@v4
+        with: { name: "checkpoint-${{ matrix.name }}", path: work/tuned, retention-days: 14 }
       - run: python training/export.py work/tuned work/web
       - name: Score
         run: |

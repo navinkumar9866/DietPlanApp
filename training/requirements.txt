@@ -1,5 +1,6 @@
 torch
 transformers==4.57.6
 onnx
+onnx-ir
 onnxruntime
 optimum-onnx
