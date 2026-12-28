@@ -19,27 +19,23 @@ jobs:
       TAG: ${{ inputs.release }}
     steps:
       - uses: actions/checkout@v4
-      - run: gh run download "$RUN_ID" -n "model-$VARIANT" -D art
+      - run: gh run download "$RUN_ID" -n "checkpoint-$VARIANT" -D tuned
       - uses: actions/setup-node@v4
-        if: inputs.release == ''
         with: { node-version: 22, cache: npm }
       - uses: actions/setup-python@v5
-        if: inputs.release == ''
         with: { python-version: "3.12" }
+      - run: npm ci --silent && pip install -q torch --index-url https://download.pytorch.org/whl/cpu && pip install -q -r training/requirements.txt
+      - run: python training/export.py tuned web
       - name: Score on both test sets
-        if: inputs.release == ''
         run: |
-          npm ci --silent
-          pip install -q torch --index-url https://download.pytorch.org/whl/cpu && pip install -q -r training/requirements.txt
-          M=$(dirname "$(find art -name config.json)")
           for t in test test2; do
-            python training/predict.py "$M" training/$t.jsonl p-$t.jsonl --onnx
+            python training/predict.py web training/$t.jsonl p-$t.jsonl --onnx
             node scripts/score.mjs keywords --test=training/$t.jsonl
-            node scripts/score.mjs p-$t.jsonl --test=training/$t.jsonl --show
+            node scripts/score.mjs p-$t.jsonl --test=training/$t.jsonl
           done
       - name: Release
         if: inputs.release != ''
         run: |
-          M=$(dirname "$(find art -name config.json)")
-          tar -czf model.tar.gz -C "$M" .
-          gh release create "$TAG" model.tar.gz --title "Request reader $TAG" --notes "SmolLM2-135M-Instruct (Apache 2.0, by Hugging Face) fine-tuned to turn food requests into planner rules, then converted to 4-bit ONNX. Modified from the original. Trained in run $RUN_ID, variant $VARIANT."
+          tar -czf model.tar.gz -C web .
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "Request reader $TAG" --notes "SmolLM2-135M-Instruct (Apache 2.0, by Hugging Face) fine-tuned to turn food requests into planner rules, then converted to 4-bit ONNX. Modified from the original. Trained in run $RUN_ID, variant $VARIANT."
+          gh release upload "$TAG" model.tar.gz --clobber

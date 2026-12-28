@@ -52,6 +52,8 @@ function applyParsed(p: Parsed) {
 
 /** Reads with keywords at once. If the AI model is on, its reading replaces that when it arrives. */
 let llm: Worker | undefined;
+/** Browsers keep the model file, so give a new model a new name. */
+const MODEL = 'reader-1';
 async function read() {
   const text = state.text;
   const quick = readWithKeywords(text);
@@ -67,7 +69,7 @@ async function read() {
       const line = document.querySelector('#ai-status');
       if (line) line.textContent = e.data.progress < 100 ? `Loading the AI model: ${Math.round(e.data.progress)}%` : 'Reading your request…';
     };
-    llm!.postMessage({ text, base: new URL('./', location.href).href });
+    llm!.postMessage({ text, base: new URL('./model/', location.href).pathname, model: MODEL });
   });
   state.ai.status = '';
   if (answer.error) state.notes.unshift(answer.error);
@@ -95,7 +97,7 @@ function planView() {
     <textarea id="text" placeholder="${esc(EXAMPLES[0])}">${esc(state.text)}</textarea>
     <div class="row" style="margin:10px 0 14px">${EXAMPLES.map((e, i) => `<button class="chip" data-example="${i}">${esc(e)}</button>`).join('')}</div>
     <div class="row"><button class="btn main" data-do="read" ${state.ai.status ? 'disabled' : ''}>Read my request</button><button class="btn" data-do="blank">Fill in the form instead</button></div>
-    ${state.ai.available ? `<label class="ai"><input type="checkbox" id="ai" ${state.ai.on ? 'checked' : ''}> Read with the custom AI model (about MODEL_MB MB, downloaded once)</label>` : ''}
+    ${state.ai.available ? `<label class="ai"><input type="checkbox" id="ai" ${state.ai.on ? 'checked' : ''}> Use the custom AI model. It understands natural wording better (about 120 MB, downloaded once).</label>` : ''}
     <p id="ai-status" class="small soft" role="status">${esc(state.ai.status)}</p>
   </section>
   ${state.rules && !state.ai.status ? rulesView(state.rules) : ''}<div id="result">${resultView()}</div>`;
@@ -174,7 +176,7 @@ function drawRecipes() {
 
 function aboutView() {
   return `<h1>How it works</h1><section class="card">
-  <h2>1. Your words become rules</h2><p>The app reads your request and fills in a short form. You check it before anything is planned.</p>
+  <h2>1. Your words become rules</h2><p>The app reads your request and fills in a short form. You check it before anything is planned. The quick reader matches keywords. The optional AI model is a small language model trained for this one job. Both make mistakes, so always check the form.</p>
   <h2>2. A solver builds the plan</h2><p>Choosing dishes is a maths problem: meet the calorie and protein targets, stay in budget, vary the meals. The HiGHS optimizer solves it exactly. Diet and allergy rules are applied first, so a dish that breaks one is never considered.</p>
   <h2>3. You can see why</h2><p>Each dish shows what it adds to the day. If your rules can't all be met, the app says which one was missed and by how much.</p>
   <h2>Good to know</h2><ul><li>Everything runs in your browser. Your request is not sent to a server.</li><li>Nutrition uses USDA data for raw ingredients. A few Indian foods use the closest match, and home cooking varies.</li><li>Prices are rough estimates that you can edit. They cover ingredients only.</li><li>It is for healthy adults and is not medical advice.</li></ul></section>`;
@@ -283,4 +285,4 @@ document.addEventListener('change', (e) => {
 });
 draw();
 // The model is optional: the app works the same without it.
-fetch('./model/config.json').then((r) => (r.ok ? r.json() : null)).then((c) => { if (c?.model_type) { state.ai.available = true; if (view === 'plan') draw(); } }).catch(() => {});
+fetch(`./model/${MODEL}/config.json`).then((r) => (r.ok ? r.json() : null)).then((c) => { if (c?.model_type) { state.ai.available = true; if (view === 'plan') draw(); } }).catch(() => {});
