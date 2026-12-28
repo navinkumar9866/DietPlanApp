@@ -1,0 +1,60 @@
+{"t":"I'd like to get to about 100 grams of protein without touching meat, though eggs work for me","y":"diet=eggetarian; protein=100"}
+{"t":"My wife is Jain and I cook for both of us, so keep everything Jain","y":"diet=jain"}
+{"t":"Something like what my grandmother in Madurai used to make, vegetarian","y":"diet=vegetarian; region=south"}
+{"t":"I'm on a tight budget, say 100 bucks a day","y":"budget=100"}
+{"t":"Wheat bloats me so leave it out, and I need to come down a few kilos","y":"goal=lose; avoid=gluten"}
+{"t":"Can't stand coconut in food","y":"avoid=coconut"}
+{"t":"Give me 2200 calories, chicken is great, seafood isn't","y":"diet=any; kcal=2200; avoid=fish,shellfish"}
+{"t":"I have an hour at most in the evening, more like 40 minutes really, veg","y":"diet=vegetarian; time=40"}
+{"t":"no til please, i get rashes","y":"avoid=sesame"}
+{"t":"I stopped eating animal products last year","y":"diet=vegan"}
+{"t":"Rs 1800 has to last me seven days, I eat everything","y":"diet=any; budget=1800/week"}
+{"t":"1650 kcal, veg, skip aloo and gobi","y":"diet=vegetarian; kcal=1650; avoid=potato,cauliflower"}
+{"t":"Bihari home food, eggs fine, no meat","y":"diet=eggetarian; region=east"}
+{"t":"my gym trainer wants me on 140 grams protein and 2700 calories, i eat chicken fish everything","y":"diet=any; kcal=2700; protein=140"}
+{"t":"peanuts could kill me, seriously. vegetarian.","y":"diet=vegetarian; avoid=peanut"}
+{"t":"I want to eat less and lose my tummy, 1500 calories, no sugar","y":"kcal=1500; goal=lose; avoid=sugar"}
+{"t":"Marwari family, strictly vegetarian, two thousand two hundred calories","y":"diet=vegetarian; kcal=2200; region=west"}
+{"t":"Lunch and dinner should be done in 25 minutes each. Punjabi preferred.","y":"region=north; time=25"}
+{"t":"I'm fine with milk but not with eggs or meat","y":"diet=vegetarian"}
+{"t":"Diabetic uncle visiting, please no sugar and no rice","y":"avoid=sugar,rice"}
+{"t":"Kolkata style, love fish, hate karela","y":"region=east; avoid=bitter_gourd"}
+{"t":"nothing fancy, 180 rupees daily, 60 grams protein, veg","y":"diet=vegetarian; protein=60; budget=180"}
+{"t":"mera weight badhana hai, 2600 calories, non veg chalega","y":"diet=any; kcal=2600; goal=gain"}
+{"t":"I'm allergic to tree nuts but peanuts are ok","y":"avoid=nuts"}
+{"t":"plant based, high protein, but soya upsets my stomach","y":"diet=vegan; protein=high; avoid=soy"}
+{"t":"Konkani food with fish, 1900 cals","y":"diet=any; kcal=1900; region=west"}
+{"t":"Paneer is boring, leave it out. Otherwise vegetarian, 75g protein.","y":"diet=vegetarian; protein=75; avoid=paneer"}
+{"t":"20 min recipes for a bachelor, eggs ok, no chicken","y":"diet=eggetarian; time=20"}
+{"t":"We don't use onion or garlic at home but potatoes are fine, vegetarian","y":"diet=vegetarian; avoid=onion,garlic"}
+{"t":"I need 1,900 kcal and can spend three hundred rupees","y":"kcal=1900; budget=300"}
+{"t":"prawn allergy, fish ok, Mangalore style","y":"region=south; avoid=shellfish"}
+{"t":"Is it possible to get 80g protein on 150 rupees? veg","y":"diet=vegetarian; protein=80; budget=150"}
+{"t":"dudh aur dahi se problem hai, veg khana do","y":"diet=vegetarian; avoid=dairy"}
+{"t":"I weigh 80 kg and want to weigh 70. Vegetarian.","y":"diet=vegetarian; goal=lose"}
+{"t":"Plan for 2100","y":"kcal=2100"}
+{"t":"simple Telugu meals, no brinjal, no okra","y":"region=south; avoid=brinjal,okra"}
+{"t":"I eat meat only on Sundays, so mostly veg but any is fine","y":"diet=any"}
+{"t":"avoid spinach because of kidney stones, 1800 calories","y":"kcal=1800; avoid=spinach"}
+{"t":"I'm bulking. 3200 kcal, 150g protein.","y":"kcal=3200; protein=150; goal=gain"}
+{"t":"My kid's school bans nuts and peanuts, so none of those","y":"avoid=nuts,peanut"}
+{"t":"mustard oil smells bad to me, no sarson","y":"avoid=mustard"}
+{"t":"under half an hour, vegan, 1700 kcal","y":"diet=vegan; kcal=1700; time=30"}
+{"t":"Assam se hu, non veg khata hu","y":"diet=any; region=east"}
+{"t":"I'd rather not eat egg, but chicken's fine","y":"diet=any; avoid=egg"}
+{"t":"weekly grocery is 1000 rupees. veg. 1800 cal.","y":"diet=vegetarian; kcal=1800; budget=1000/week"}
+{"t":"no gluten, no dairy, no soy, otherwise whatever","y":"avoid=gluten,dairy,soy"}
+{"t":"healthy food for my dad who loves dal","y":"none"}
+{"t":"rich in protein, low cost, veg","y":"diet=vegetarian; protein=high"}
+{"t":"Tomatoes and tamarind give me heartburn","y":"avoid=tomato,tamarind"}
+{"t":"I turned vegetarian in 2021, want 1850 calories","y":"diet=vegetarian; kcal=1850"}
+{"t":"UP wala khana, 200 ke andar, veg","y":"diet=vegetarian; budget=200; region=north"}
+{"t":"need to be done cooking in 15, no eggs, non veg ok","y":"diet=any; avoid=egg; time=15"}
+{"t":"Pongal, dosa, that kind of thing. 2000 calories.","y":"kcal=2000; region=south"}
+{"t":"I am 45, 1600 calories, 55g protein, vegetarian, no capsicum","y":"diet=vegetarian; kcal=1600; protein=55; avoid=capsicum"}
+{"t":"keep ghee out of it, trying to slim down","y":"goal=lose; avoid=ghee"}
+{"t":"fish allergy, gluten allergy, 2300 kcal","y":"kcal=2300; avoid=fish,gluten"}
+{"t":"I eat eggs. I don't eat chicken. 90g protein.","y":"diet=eggetarian; protein=90"}
+{"t":"Jain, 1900 kcal, Rs 220","y":"diet=jain; kcal=1900; budget=220"}
+{"t":"goan or malvani, whatever is quick, 30 min","y":"region=west; time=30"}
+{"t":"rajma gives me gas, chole too, so no rajma. vegetarian.","y":"diet=vegetarian; avoid=rajma,kabuli"}

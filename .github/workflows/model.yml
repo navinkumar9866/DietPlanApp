@@ -1,0 +1,45 @@
+name: Score or release a trained model
+on:
+  workflow_dispatch:
+    inputs:
+      run_id: { description: Training run to take the model from, required: true }
+      variant: { description: full or top-half, default: full }
+      release: { description: "Release tag, for example model-v1. Leave empty to only score.", default: "" }
+permissions:
+  contents: write
+  actions: read
+jobs:
+  model:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      GH_TOKEN: ${{ github.token }}
+      RUN_ID: ${{ inputs.run_id }}
+      VARIANT: ${{ inputs.variant }}
+      TAG: ${{ inputs.release }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: gh run download "$RUN_ID" -n "model-$VARIANT" -D art
+      - uses: actions/setup-node@v4
+        if: inputs.release == ''
+        with: { node-version: 22, cache: npm }
+      - uses: actions/setup-python@v5
+        if: inputs.release == ''
+        with: { python-version: "3.12" }
+      - name: Score on both test sets
+        if: inputs.release == ''
+        run: |
+          npm ci --silent
+          pip install -q torch --index-url https://download.pytorch.org/whl/cpu && pip install -q -r training/requirements.txt
+          M=$(dirname "$(find art -name config.json)")
+          for t in test test2; do
+            python training/predict.py "$M" training/$t.jsonl p-$t.jsonl --onnx
+            node scripts/score.mjs keywords --test=training/$t.jsonl
+            node scripts/score.mjs p-$t.jsonl --test=training/$t.jsonl --show
+          done
+      - name: Release
+        if: inputs.release != ''
+        run: |
+          M=$(dirname "$(find art -name config.json)")
+          tar -czf model.tar.gz -C "$M" .
+          gh release create "$TAG" model.tar.gz --title "Request reader $TAG" --notes "SmolLM2-135M-Instruct (Apache 2.0, by Hugging Face) fine-tuned to turn food requests into planner rules, then converted to 4-bit ONNX. Modified from the original. Trained in run $RUN_ID, variant $VARIANT."
